@@ -1,0 +1,206 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Official Gollum image
+    # (gollumwiki/gollum on
+    # Docker Hub, the Gollum
+    # project's own image),
+    # version-pinned to the
+    # 6.1.0 tag for amd64 and
+    # arm64 (verified from the
+    # Docker Hub API), not
+    # latest. The image is
+    # bundled unmodified.
+    # Gollum is MIT licensed,
+    # bundled gems and assets
+    # under their own licences
+    # (see licenses/licenses.txt
+    # upstream: permissive
+    # licences only, no copyleft
+    # in the Gollum codebase),
+    # and the Gollum name is a
+    # trademark of its owner
+    # (see the .lang, disclosed
+    # in all 26 languages). It
+    # is a Git-powered wiki in
+    # one container on this one
+    # port. There is no external
+    # database: pages are files
+    # in a Git repository in the
+    # TOS data folder (below).
+    image: gollumwiki/gollum:6.1.0
+    container_name: __APP_ID__
+    restart: unless-stopped
+    # The TOS data folder is
+    # mounted at /wiki, the
+    # image's own wiki volume
+    # and working directory.
+    # The upstream entrypoint
+    # (docker-run.sh) runs
+    # "git init" there on first
+    # start if no repository
+    # exists yet, so an empty
+    # folder boots straight to
+    # the create-Home-page
+    # screen (verified live);
+    # no seed page is needed.
+    # Privacy: anyone who can
+    # read the app data folder
+    # can read every page and
+    # the full Git history;
+    # keep the folder private
+    # and back it up. Deleting
+    # the app data folder
+    # deletes the whole wiki
+    # repository and its
+    # history (disclosed in
+    # all 26 languages).
+    volumes:
+      - /Volume1/DockerAppData/__APP_ID__/data:/wiki
+    # Web UI only (4567 inside
+    # the container, Gollum's
+    # own port) at
+    # <NAS>:18473. WARNING:
+    # Gollum has NO built-in
+    # authentication and this
+    # package adds none: anyone
+    # who can reach this port
+    # can read, create, edit
+    # and DELETE pages without
+    # logging in (all verified
+    # live). Trusted LAN only,
+    # never expose it to the
+    # internet (see the .lang,
+    # disclosed in all 26
+    # languages). File uploads
+    # are NOT enabled (no
+    # --allow-uploads; the
+    # upload endpoint answers
+    # 405, verified live), and
+    # editing stays enabled
+    # because a read-only wiki
+    # could not be filled at
+    # all. This is the only
+    # published port.
+    ports:
+      - "18473:4567"
+    # Timezone, a loopback
+    # proxy bypass, and the Git
+    # author identity the
+    # upstream entrypoint writes
+    # into the repository config
+    # (GOLLUM_AUTHOR_USERNAME /
+    # GOLLUM_AUTHOR_EMAIL), so
+    # page commits are
+    # attributed to "Gollum
+    # <gollum@localhost>".
+    # No credential is packaged
+    # because the app has no
+    # login at all (above).
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - no_proxy=127.0.0.1,localhost
+      - GOLLUM_AUTHOR_USERNAME=Gollum
+      - GOLLUM_AUTHOR_EMAIL=gollum@localhost
+    # user: "0:0" is
+    # DELIBERATE for the start
+    # step only: the image runs
+    # as www-data (uid/gid
+    # 1000:1000), which cannot
+    # write a root-owned TOS
+    # data folder, so the
+    # wrapper below chowns the
+    # folder to 1000:1000 and
+    # then drops to www-data
+    # with su before execing
+    # the upstream entrypoint,
+    # so Gollum itself never
+    # runs as root. Root only
+    # affects file ownership
+    # inside the mounted data
+    # folder. No privileged
+    # mode, host networking or
+    # device access is needed
+    # (4567 is above the
+    # privileged port range).
+    # This root reason is
+    # disclosed in the .lang in
+    # all 26 languages and in
+    # the submission Remarks.
+    user: "0:0"
+    # Third-party API
+    # disclosure: this package
+    # makes no third-party API
+    # calls and sends no data
+    # off the NAS. Two upstream
+    # features could contact
+    # outside servers and both
+    # stay off or local by
+    # default: user icons
+    # default to none (no
+    # --user-icons gravatar, so
+    # no Gravatar requests),
+    # and PlantUML diagram
+    # blocks point at a PlantUML
+    # server the administrator
+    # would have to configure
+    # in config.rb (upstream
+    # default http://localhost:
+    # 8080, i.e. this NAS
+    # itself, not an external
+    # service; no config.rb is
+    # packaged). Custom CSS/JS
+    # injection (--css/--js) is
+    # not enabled either. No
+    # analytics or telemetry.
+    # This is disclosed in the
+    # .lang in all 26
+    # languages.
+    # Wrapper: chown the data
+    # folder to the image user,
+    # then run the upstream
+    # entrypoint as www-data
+    # with its HOME (where the
+    # image pre-configured git
+    # safe.directory=/wiki).
+    # Arguments are Gollum's
+    # own: bind all interfaces
+    # on its default port 4567
+    # and enable local emoji
+    # parsing (bundled gem, no
+    # network). Deliberately
+    # absent: --allow-uploads,
+    # --user-icons, --css,
+    # --js, --config.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /wiki
+        chown -R 1000:1000 /wiki
+        cd /wiki
+        exec su www-data -s /bin/bash -c 'export HOME=/home/www-data; exec /docker-run.sh --host 0.0.0.0 --port 4567 --emoji'
+    # Healthcheck: the image
+    # has no curl, so the probe
+    # uses the image's own ruby
+    # to HTTP-GET / on the wiki
+    # port and require a 200 or
+    # 302 reply (302 to /Home
+    # is the normal answer):
+    # exit 0 when Gollum serves
+    # HTTP, exit 1 when nothing
+    # listens or the reply is
+    # not HTTP (verified live).
+    healthcheck:
+      test: ["CMD", "ruby", "-rsocket", "-e", "begin; s=TCPSocket.new('127.0.0.1',4567); s.write(\"GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\"); r=s.read; exit(r && r.match?(%r{HTTP/1\\.[01] (200|302)}) ? 0 : 1); rescue StandardError; exit 1; end"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+x-app-meta:
+  web:
+    port: 18473
+    protocol: http
