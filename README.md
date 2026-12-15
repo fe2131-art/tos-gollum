@@ -1,9 +1,10 @@
 # gollum for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for gollum 6.1.0,
+A TOS 7 Docker application package for gollum 6.1.0-1,
 packaged unmodified from the official upstream Docker image.
 Official site: https://github.com/gollum/gollum
 Help / documentation: https://github.com/gollum/gollum
+Source repository: https://github.com/fe2131-art/tos-gollum
 Publisher: fe2131-art
 
 ## Package contents
@@ -18,7 +19,7 @@ licence text (`upstream-LICENSE.txt`).
 
 ## Privacy policy
 
-Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data, and no data is shared with third parties except as stated in the third-party API disclosure below. Data is retained until the user deletes it in the application or uninstalls with data deletion; users can access, correct and delete their data through the application and the NAS file manager, which is also the deletion channel. Security measures: keep the NAS and this application updated and use it on a trusted network as described above. Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text is in the public source repository (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: this package makes no third-party API calls and sends no data off the NAS. User icons default to none, so no Gravatar requests are made. PlantUML diagram blocks point at a PlantUML server an administrator would have to configure in config.rb (upstream default http://localhost:8080 on this NAS itself); no config.rb is packaged. No analytics or telemetry. Note: Gollum has no built-in authentication, so anyone who can reach the port can read, create, edit and delete pages; keep it on a trusted LAN only. Root-start exemption: the container starts as root only so the wrapper can chown the TOS data folder to the image user www-data (1000:1000); it then drops to www-data via su before execing the upstream entrypoint, so Gollum itself never runs as root. Root only affects file ownership inside the mounted data folder
+Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data. Retention period: data is retained only until the user deletes it in the application or uninstalls with data deletion; nothing is retained by the packager. User rights: users can access, correct and delete all of their data at any time through the application and the NAS file manager. Deletion channel: delete the data in the application, remove the app data folder in the NAS file manager, or uninstall with data deletion. Third-party sharing: no data is shared with third parties except as stated in the third-party API disclosure below, and the data actually sent at runtime is limited to what that disclosure states. Security measures: keep the NAS and this application updated, protect the NAS account with a strong password, and use the application on a trusted network as described above. Privacy policy URL: https://github.com/fe2131-art/tos-gollum#privacy-policy Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text and attribution are in the public source repository https://github.com/fe2131-art/tos-gollum (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: this package makes no third-party API calls and sends no data off the NAS. User icons default to none, so no Gravatar requests are made. PlantUML blocks need a server configured in config.rb (upstream default http://localhost:8080, this NAS itself); none is packaged. No analytics or telemetry. Exception: a page author can embed external content, and then a reader's browser contacts that host. Note: no built-in authentication; keep it on a trusted LAN only.
 
 ## Licence
 
@@ -29,4 +30,4 @@ trademarks belong to their owners.
 
 ## Third-party API disclosure
 
-Third-party API disclosure: this package makes no third-party API calls and sends no data off the NAS. User icons default to none, so no Gravatar requests are made. PlantUML diagram blocks point at a PlantUML server an administrator would have to configure in config.rb (upstream default http://localhost:8080 on this NAS itself); no config.rb is packaged. No analytics or telemetry. Note: Gollum has no built-in authentication, so anyone who can reach the port can read, create, edit and delete pages; keep it on a trusted LAN only.
+Third-party API disclosure: this package makes no third-party API calls and sends no data off the NAS. User icons default to none, so no Gravatar requests are made. PlantUML blocks need a server configured in config.rb (upstream default http://localhost:8080, this NAS itself); none is packaged. No analytics or telemetry. Exception: a page author can embed external content, and then a reader's browser contacts that host. Note: no built-in authentication; keep it on a trusted LAN only.
